@@ -1,19 +1,12 @@
-
-import nodemailer from "nodemailer";
+import sgMail from "@sendgrid/mail";
 import User from "../models/User.js";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 
 dotenv.config();
 
-// Mail transporter
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+// Set SendGrid API key
+sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 // OTP generator
 const generateOTP = () =>
@@ -67,7 +60,7 @@ export const sendOtp = async (req, res) => {
 
     await user.save();
 
-  await transporter.sendMail({
+  const msg = {
   from: `"Career Buddy AI" <${process.env.EMAIL_USER}>`,
   to: email,
   subject: "🔐 Your Secure Login OTP - Career Buddy",
@@ -106,13 +99,24 @@ export const sendOtp = async (req, res) => {
     </div>
   </div>
   `,
-});
+};
 
-    res.json({ message: "OTP sent successfully" });
+   try {
+      await sgMail.send(msg);
+
+      // Save user ONLY after successful email
+      await user.save();
+
+      return res.json({ message: "OTP sent successfully" });
+
+    } catch (mailError) {
+      console.error("SendGrid Error:", mailError);
+      return res.status(500).json({ message: "Failed to send OTP" });
+    }
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Failed to send OTP" });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
