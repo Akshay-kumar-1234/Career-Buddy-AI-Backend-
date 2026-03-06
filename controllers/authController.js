@@ -102,12 +102,15 @@ export const sendOtp = async (req, res) => {
 };
 
    try {
-      await sgMail.send(msg);
+     // Send email (do not block API)
+  sgMail.send(msg).catch((error) => {
+  console.error("SendGrid Error:", error);
+});
 
-      // Save user ONLY after successful email
-      await user.save();
+// Save OTP in database
+await user.save();
 
-      return res.json({ message: "OTP sent successfully" });
+return res.json({ message: "OTP sent successfully" });
 
     } catch (mailError) {
       console.error("SendGrid Error:", mailError);
