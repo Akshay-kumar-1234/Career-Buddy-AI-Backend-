@@ -58,12 +58,12 @@ export const sendOtp = async (req, res) => {
     user.otp = otp;
     user.otpExpiry = Date.now() + 5 * 60 * 1000; // 5 minutes
 
-    await user.save();
+  
 
   const msg = {
   from: `"Career Buddy AI" <${process.env.EMAIL_USER}>`,
   to: email,
-  subject: " Your Secure Login OTP - Career Buddy",
+  subject: "Your Secure Login OTP - Career Buddy",
   html: `
   <div style="font-family: Arial, sans-serif; background:#f4f6f8; padding:40px;">
     <div style="max-width:600px; margin:auto; background:white; padding:30px; border-radius:10px; box-shadow:0 5px 20px rgba(0,0,0,0.1);">
